@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mood="night">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NEO STUDIO — 3D Winter Crafts</title>
+    <title>NEO STUDIO – Stoner House 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,8 +14,8 @@
     <script type="importmap">
       {
         "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
         }
       }
     </script>
@@ -24,9 +24,13 @@
     <main class="stage">
       <canvas
         id="scene-canvas"
-        aria-label="Interactive 3D NEO winter cottage canvas. Drag to orbit, or select icing and bud tools to decorate."
+        aria-label="Interactive 3D Stoner House scene. Drag to rotate, click the front door to enter."
       ></canvas>
 
+      <!-- Smooth Scene Fade Overlay -->
+      <div id="scene-fade" class="scene-fade" aria-hidden="true"></div>
+
+      <!-- Brand Title Card -->
       <header class="title-card">
         <img
           class="brand-logo"
@@ -35,222 +39,137 @@
           crossorigin="anonymous"
         />
         <div class="title-text">
-          <h1>NEO STUDIO</h1>
-          <p class="subtitle">Pipe icing &amp; drop frosty buds on a 3D cottage &bull; THE NEW STANDARD</p>
+          <h1 id="brand-title">NEO STUDIO</h1>
+          <p id="brand-subtitle" class="subtitle">
+            Tap the front door to enter &bull; THE NEW STANDARD
+          </p>
         </div>
       </header>
 
-      <aside class="quick-actions" aria-label="Scene toggles">
-        <div role="toolbar" focusgroup="toolbar wrap" aria-label="Atmosphere and view" aria-controls="scene-canvas">
-          <div role="group" aria-label="Scene mood">
-            <button
-              type="button"
-              id="btn-lights"
-              class="icon-btn"
-              aria-pressed="true"
-              aria-label="Toggle evening lights"
-              title="Evening lights"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-snow"
-              class="icon-btn"
-              aria-pressed="true"
-              aria-label="Toggle snowfall"
-              title="Snowfall"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-spin"
-              class="icon-btn"
-              aria-pressed="true"
-              aria-label="Toggle gentle turntable rotation"
-              title="Auto-rotate camera"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-3.2-6.9L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-view"
-              class="icon-btn"
-              aria-label="Cycle camera angle"
-              title="Switch camera angle"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
-          </div>
-          <span role="separator" aria-orientation="vertical"></span>
-          <div role="group" aria-label="Quick presets">
-            <button
-              type="button"
-              id="btn-magic"
-              class="icon-btn"
-              aria-label="Auto-decorate house"
-              title="Auto-decorate with buds"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
-                <path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-photo"
-              class="icon-btn"
-              aria-label="Save postcard PNG"
-              title="Save PNG postcard"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
-                <circle cx="12" cy="13" r="3" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-sound"
-              class="icon-btn"
-              aria-pressed="false"
-              aria-label="Toggle cozy craft sounds"
-              title="Craft sounds"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <div class="dock-wrap">
-        <div
-          id="sub-options"
-          class="sub-options"
-          aria-label="Tool options"
-          hidden
-        >
-          <div class="swatches" role="group" aria-label="Icing and bud tint" id="color-group"></div>
-          <span class="sub-divider" aria-hidden="true"></span>
-          <div class="sizes" role="group" aria-label="Icing tip size" id="size-group">
-            <button type="button" class="chip" data-size="0.055" aria-pressed="false" aria-label="Fine piping tip">S</button>
-            <button type="button" class="chip" data-size="0.09" aria-pressed="true" aria-label="Medium piping tip">M</button>
-            <button type="button" class="chip" data-size="0.13" aria-pressed="false" aria-label="Plump piping tip">L</button>
-          </div>
-          <div class="candies" role="group" aria-label="Cannabis bud style" id="candy-group" hidden>
-            <button type="button" class="chip" data-candy="kush" aria-pressed="true" aria-label="Dark Kush Bud">Kush</button>
-            <button type="button" class="chip" data-candy="purple" aria-pressed="false" aria-label="Purple Haze Bud">Purple</button>
-            <button type="button" class="chip" data-candy="frost" aria-pressed="false" aria-label="Frosty Trichome Nug">Frost</button>
-            <button type="button" class="chip" data-candy="cola" aria-pressed="false" aria-label="Top Cola Bud">Cola</button>
-            <button type="button" class="chip" data-candy="leaf" aria-pressed="false" aria-label="Bud with Fan Leaf">Leaf</button>
-          </div>
-        </div>
-
-        <div
-          id="main-toolbar"
-          class="toolbar"
-          role="toolbar"
-          focusgroup="toolbar wrap"
-          aria-label="Decorating tools"
-          aria-controls="scene-canvas"
-        >
-          <div role="group" aria-label="Mode">
-            <button type="button" class="tool-btn" data-tool="orbit" aria-pressed="true">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
-              </svg>
-              <span>Orbit</span>
-            </button>
-            <button type="button" class="tool-btn" data-tool="icing" aria-pressed="false">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 3l3 3-9.5 9.5L7 17l1.5-4.5L18 3Z" />
-                <path d="M4 20c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0" />
-              </svg>
-              <span>Icing</span>
-            </button>
-            <button type="button" class="tool-btn" data-tool="candy" aria-pressed="false">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22v-5" />
-                <path d="M12 17c-2-3-5-4-8-3 2 2 4 3 8 3Z" />
-                <path d="M12 17c2-3 5-4 8-3-2 2-4 3-8 3Z" />
-                <path d="M12 15c-3-4-4-8-1-12 3 4 2 8 1 12Z" />
-                <path d="M12 15c-4-2-7-5-7-9 4 1 6 5 7 9Z" />
-                <path d="M12 15c4-2 7-5 7-9-4 1-6 5-7 9Z" />
-              </svg>
-              <span>Buds</span>
-            </button>
-            <button type="button" class="tool-btn" data-tool="erase" aria-pressed="false">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
-                <path d="M22 21H7M5 11l9 9" />
-              </svg>
-              <span>Erase</span>
-            </button>
-          </div>
-
-          <span role="separator" aria-orientation="vertical"></span>
-
-          <div role="group" aria-label="History">
-            <button
-              type="button"
-              id="btn-undo"
-              class="tool-btn icon-only"
-              aria-disabled="true"
-              aria-label="Undo last decoration"
-              title="Undo (Ctrl+Z)"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 14 4 9l5-5" />
-                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="btn-reset"
-              class="tool-btn icon-only"
-              aria-label="Clear all decorations"
-              title="Clear decorations"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-              </svg>
-            </button>
-          </div>
-
-          <span role="separator" aria-orientation="vertical"></span>
-
-          <div role="group" aria-label="Brand Theme">
-            <button
-              type="button"
-              id="btn-neo-style"
-              class="neo-style-btn"
-              aria-pressed="false"
-              title="Toggle NEO Gold & Obsidian Edition"
-            >
-              ✦ NEO Style
-            </button>
-          </div>
-        </div>
-        <p class="hint" id="mode-hint">Drag to rotate &middot; Scroll to zoom &middot; Right-drag to pan</p>
+      <!-- Top-Right Quick Controls -->
+      <div class="top-controls" role="toolbar" aria-label="Scene Controls">
+        <button id="btn-lights" class="icon-btn" type="button" aria-pressed="true" title="Toggle Lighting Mood">
+          ☾
+        </button>
+        <button id="btn-snow" class="icon-btn exterior-only" type="button" aria-pressed="true" title="Toggle Snowfall">
+          ✳
+        </button>
+        <button id="btn-spin" class="icon-btn" type="button" aria-pressed="true" title="Auto-Rotate">
+          ↻
+        </button>
+        <button id="btn-view" class="icon-btn" type="button" title="Switch Camera View">
+          👁
+        </button>
+        <button id="btn-magic" class="icon-btn exterior-only" type="button" title="Auto-Drop Buds">
+          ✦
+        </button>
+        <button id="btn-photo" class="icon-btn" type="button" title="Save Screenshot">
+          📷
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-pressed="false" title="Toggle Sounds">
+          🔊
+        </button>
       </div>
 
-      <p role="status" class="visually-hidden" id="live-status" aria-live="polite"></p>
-      <div class="badge" aria-label="NEO Winter Crafts tag">#neo-winter-crafts</div>
+      <!-- Sub Options Bar (Exterior Icing / Buds) -->
+      <div id="sub-options" class="sub-options" hidden>
+        <div id="color-group" class="option-row" aria-label="Icing Colors"></div>
+        <div id="size-group" class="option-row" hidden>
+          <button type="button" class="chip-btn" data-size="0.06" aria-pressed="false">Fine</button>
+          <button type="button" class="chip-btn" data-size="0.09" aria-pressed="true">Medium</button>
+          <button type="button" class="chip-btn" data-size="0.13" aria-pressed="false">Thick</button>
+        </div>
+        <div id="candy-group" class="option-row" hidden>
+          <button type="button" class="chip-btn" data-candy="kush" aria-pressed="true">Kush</button>
+          <button type="button" class="chip-btn" data-candy="purple" aria-pressed="false">Purple</button>
+          <button type="button" class="chip-btn" data-candy="frost" aria-pressed="false">Frost</button>
+          <button type="button" class="chip-btn" data-candy="cola" aria-pressed="false">Cola</button>
+          <button type="button" class="chip-btn" data-candy="leaf" aria-pressed="false">Leaf</button>
+        </div>
+      </div>
+
+      <!-- Bottom Dock: Exterior Toolbar -->
+      <nav id="exterior-dock" class="bottom-dock" aria-label="Decoration Tools">
+        <button type="button" class="tool-btn" data-tool="orbit" aria-pressed="true">
+          <span>🌐</span> Orbit
+        </button>
+        <button type="button" class="tool-btn" data-tool="icing" aria-pressed="false">
+          <span>✎</span> Icing
+        </button>
+        <button type="button" class="tool-btn" data-tool="candy" aria-pressed="false">
+          <span>🌿</span> Buds
+        </button>
+        <button type="button" class="tool-btn" data-tool="erase" aria-pressed="false">
+          <span>⌫</span> Erase
+        </button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button id="btn-undo" type="button" class="tool-btn icon-only" aria-disabled="true" title="Undo">
+          ↩
+        </button>
+        <button id="btn-reset" type="button" class="tool-btn icon-only" title="Clear Decorations">
+          🗑
+        </button>
+        <button id="btn-neo-style" type="button" class="tool-btn gold-pill" aria-pressed="false">
+          ✦ NEO Style
+        </button>
+      </nav>
+
+      <!-- Bottom Dock: Interior Lounge Bar -->
+      <nav id="interior-dock" class="bottom-dock interior-dock" aria-label="Lounge Controls" hidden>
+        <span class="lounge-badge">🔥 Cozy Neon Lounge</span>
+        <button id="btn-lounge-neon" type="button" class="tool-btn" aria-pressed="true">
+          💚 Neon Glow
+        </button>
+        <button id="btn-exit-house" type="button" class="tool-btn logout-pill">
+          🚪 Log Out
+        </button>
+      </nav>
+
+      <!-- Bottom Hint -->
+      <div id="mode-hint" class="mode-hint">
+        Tap the front door to unlock &bull; Drag to rotate &bull; Scroll to zoom
+      </div>
+      <div class="corner-tag">#neo-stoner-house</div>
+
+      <!-- Door Key Unlock Modal (✓ Enter / ✕ Cancel) -->
+      <div id="door-key-modal" class="key-modal" role="dialog" aria-modal="true" aria-labelledby="key-modal-title" hidden>
+        <div class="key-card">
+          <div class="key-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+              <defs>
+                <linearGradient id="goldKeyGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff4bf" />
+                  <stop offset="50%" stop-color="#f5b82e" />
+                  <stop offset="100%" stop-color="#b5740d" />
+                </linearGradient>
+              </defs>
+              <circle cx="22" cy="24" r="13" stroke="url(#goldKeyGrad)" stroke-width="5" />
+              <circle cx="22" cy="24" r="4.5" fill="url(#goldKeyGrad)" />
+              <path
+                d="M32 33L54 55M45 46L51 40M50 51L56 45"
+                stroke="url(#goldKeyGrad)"
+                stroke-width="5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h2 id="key-modal-title">STONER HOUSE KEY</h2>
+          <p class="key-desc">အိမ်အတွင်းခန်း (Cozy Neon Lounge) ထဲ ဝင်မလား?</p>
+          <div class="key-actions">
+            <button id="btn-key-cancel" type="button" class="key-action-btn cancel" aria-label="Cancel">
+              <span class="action-icon">✕</span>
+              <span class="action-label">မဝင်ဘူး</span>
+            </button>
+            <button id="btn-key-accept" type="button" class="key-action-btn accept" aria-label="Unlock and Enter">
+              <span class="action-icon">✓</span>
+              <span class="action-label">ဝင်မယ်</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="live-status" class="sr-only" aria-live="polite"></div>
     </main>
 
     <script type="module" src="./script.js"></script>
